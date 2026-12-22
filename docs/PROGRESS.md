@@ -24,3 +24,4 @@
 - 8 GB RAM is tight for 7B models.
 - Docker daemon must be started before Phase 4.
 - CI has not run yet (nothing pushed).
+- GitHub repo created **private**: https://github.com/Barrientosgers/todocorp-agent-team (remote `origin`). Nothing pushed yet. Git commits use the owner's real email as author; decide before making the repo public whether to switch to the GitHub noreply address.
