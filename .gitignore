@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+*.egg-info/
+# Secrets and local config
+.env
+.env.*
+!.env.example
+# Local data and agent workspaces
+*.db
+*.sqlite3
+.agent-workspaces/
+# Model weights must never be committed
+*.gguf
+*.safetensors
+*.bin
+# OS / editor
+.DS_Store
+.vscode/

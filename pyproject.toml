@@ -1,0 +1,38 @@
+[project]
+name = "todocorp-agent-team"
+version = "0.0.1"
+description = "An AI software team that takes tickets from plan to pull request, and a benchmark that measures it."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "ruff",
+    "mypy",
+    "pre-commit",
+    "pip-licenses",
+    "detect-secrets",
+]
+
+[tool.setuptools]
+packages = []
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["benchmark/hidden_tests", "benchmark/reference_solutions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["agentteam", "todocorp", "tests"]
+explicit_package_bases = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "todocorp/tests"]
+addopts = "-ra"
