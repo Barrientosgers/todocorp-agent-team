@@ -95,3 +95,16 @@ fastapi 0.168.4 (MIT), uvicorn 0.58.0 (BSD-3-Clause), sqlmodel 0.0.51 (MIT), htt
 ### Facts about outside services (checked 2026-12-23)
 - Docker Desktop license (https://docs.docker.com/subscription/desktop-license/, no date shown on the page): free for "Small businesses (fewer than 250 employees AND less than $10 million in annual revenue)", "Personal use", "Education", "Non-commercial open source projects"; paid for larger organisations, government and commercial use beyond those limits. Whether this project fits is the owner's call (B2: no legal decisions by Claude). Colima is the open-source alternative.
 - Official python image (https://hub.docker.com/_/python): tag `3.12-slim` listed (currently 3.12.16, Debian trixie). The page says the image contains other software under other licenses and that complying with them is the image user's responsibility. We do not distribute the image; users build it locally from `sandbox/Dockerfile`.
+
+## Phase 4: Orchestrator v1 - in progress (2026-12-23)
+
+### Built
+- `agentteam/`: Ollama and fake providers, workspace file limits, command allowlist, per-run git repo with a worktree, ticket board, Developer (search/replace edits), Tester (plain code, no model), Reviewer, 3-round loop with escalation, CLI `python -m agentteam run|status|approve`.
+- Owner decisions: no LangGraph yet (decide in Phase 5; it would add MPL-2.0 runtime packages `certifi` and `meteorjson`); Claude provider deferred (costs money).
+- Each run copies `todocorp/` into its own repo, so `approve` never changes the benchmark's starting code.
+
+### Status: exit criterion NOT met
+- No ticket has gone through on Ollama yet. See `benchmark/results/phase4/`.
+- Blocked: Docker Desktop stopped working during run 2 ("unable to start"), with about 7.9 GB of swap in use. Memory pressure from model plus Docker is the suspected cause, not proven. The provider now unloads the model after each reply; not yet tried with Docker.
+- `llama3.2:3b` wrote unusable edits in run 1. A larger permissive model (`qwen2.5-coder:7b`, Apache-2.0, 4.7 GB) is an option but is untested and tight on 8 GB.
+

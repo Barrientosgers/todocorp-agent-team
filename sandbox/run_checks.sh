@@ -8,6 +8,6 @@ status=0
 echo "== ruff check";  python -m ruff check . || status=1
 echo "== ruff format"; python -m ruff format --check . || status=1
 echo "== mypy";        python -m mypy || status=1
-echo "== pytest";      python -m pytest -q -p no:cacheprovider || status=1
+echo "== pytest";      timeout 180 python -m pytest -q -p no:cacheprovider || status=1
 if [ "$status" -eq 0 ]; then echo "SANDBOX CHECK: PASS"; else echo "SANDBOX CHECK: FAIL"; fi
 exit "$status"
