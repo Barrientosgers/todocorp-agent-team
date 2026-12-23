@@ -53,7 +53,7 @@ fastapi 0.168.4 (MIT), uvicorn 0.58.0 (BSD-3-Clause), sqlmodel 0.0.51 (MIT), htt
 
 ### Built
 - 20 tickets in `tickets/` (levels 5/5/4/3/3), titles approved by the owner on 2026-12-23.
-- Hidden tests for 17 tickets (84 tests), mutation grading for TODO-003, decision grading for TODO-019 and TODO-020. Design in `benchmark/README.md`.
+- Hidden tests for 17 tickets (85 tests; 84 until 2026-12-23, when TODO-007 gained a non-ASCII case), mutation grading for TODO-003, decision grading for TODO-019 and TODO-020. Design in `benchmark/README.md`.
 - Reference solutions for all 20 (18 code overlays + 2 decision records). All 18 code references pass TodoCorp's ruff, format and mypy strict (`make references`).
 - `benchmark/grader.py` with a pluggable test runner. Only `LocalTrustedRunner` exists so far, and it is used only on our own code.
 - Honesty test in `make check`: starting code 0/20, references 20/20.
@@ -69,7 +69,7 @@ fastapi 0.168.4 (MIT), uvicorn 0.58.0 (BSD-3-Clause), sqlmodel 0.0.51 (MIT), htt
 - A first version of a TODO-007 hidden test passed on the starting code by accident; found by counting passing hidden tests on the start, then tightened.
 - Reference solutions do not add their own visible tests (except TODO-003, which is about tests). They prove the tickets are solvable; they are not shown to agents.
 
-## Phase 3: Claude Code subagent trial - awaiting approval (2026-12-23)
+## Phase 3: Claude Code subagent trial - APPROVED (2026-12-23)
 
 ### Done so far
 - Read the current docs: https://code.claude.com/docs/en/sub-agents and https://code.claude.com/docs/en/hooks (2026-12-23). Format: Markdown + YAML frontmatter in `.claude/agents/`; `name` and `description` required. Frontmatter cannot restrict paths, so each trial agent carries a `PreToolUse` hook (`.claude/hooks/agent_guard.py`) that blocks file access outside `.agent-workspaces/` and any Bash command except the Docker sandbox checker. Some hook input field names came back only as a docs summary, so the guard fails closed and denies any call it cannot verify. Unit-tested in `tests/test_agent_guard.py`.
@@ -88,7 +88,7 @@ fastapi 0.168.4 (MIT), uvicorn 0.58.0 (BSD-3-Clause), sqlmodel 0.0.51 (MIT), htt
 - Trial code stays on the `trial/<ticket>` branches inside `.agent-workspaces/` (git-ignored, local only). Nothing from it was merged into `todocorp/`.
 
 ### Open questions / known limits
-- TODO-007 reference solution is ASCII-only for case-insensitive search; hidden tests do not check non-ASCII. Owner to decide.
+- Fixed (owner approved 2026-12-23): the TODO-007 reference was ASCII-only for case-insensitive search. It now matches with `str.casefold`, a new hidden test covers accented letters, and the trial solution was re-graded: still passes.
 - The retry loop, escalation, ask and refuse paths were not exercised.
 - The corrected `tester.md` has not been re-run.
 

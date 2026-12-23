@@ -3,7 +3,6 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Query, Response
-from sqlalchemy import or_
 from sqlmodel import col, select
 
 from app.database import SessionDep
@@ -37,14 +36,12 @@ def list_tasks(
         query = query.where(Task.list_id == list_id)
     if completed is not None:
         query = query.where(Task.completed == completed)
+    tasks = list(session.exec(query).all())
     if q is not None:
-        query = query.where(
-            or_(
-                col(Task.title).icontains(q, autoescape=True),
-                col(Task.description).icontains(q, autoescape=True),
-            )
-        )
-    return list(session.exec(query).all())
+        # Matched in Python: SQLite's lower() and LIKE only ignore case for ASCII letters.
+        text = q.casefold()
+        tasks = [t for t in tasks if text in t.title.casefold() or text in t.description.casefold()]
+    return tasks
 
 
 @router.post("", response_model=TaskRead, status_code=201)

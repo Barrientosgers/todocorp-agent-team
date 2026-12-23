@@ -16,6 +16,15 @@ def test_search_ignores_case(client: TestClient, make_task: Callable[..., Json])
     assert _titles(client, q="MILK") == ["Buy milk"]
 
 
+def test_search_ignores_case_of_accented_letters(
+    client: TestClient, make_task: Callable[..., Json]
+) -> None:
+    make_task(title="ÉCLAIR order")
+    make_task(title="Menu", description="crème brûlée")
+    assert _titles(client, q="éclair") == ["ÉCLAIR order"]
+    assert _titles(client, q="BRÛLÉE") == ["Menu"]
+
+
 def test_search_matches_the_description(client: TestClient, make_task: Callable[..., Json]) -> None:
     make_task(title="Shopping", description="eggs and Milk")
     make_task(title="Other")

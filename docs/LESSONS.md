@@ -53,7 +53,8 @@ sandbox script.
 - Developer: the current prompt worked here; keep it until a run shows otherwise.
 - Tester (summarizer): add an `infrastructure_error` outcome.
 
-## Open question about the benchmark
-The TODO-007 reference solution uses `icontains`, which on SQLite ignores case only for ASCII:
-searching `éclair` does not find `ÉCLAIR` (checked 2026-12-23). The agents' solution does find it.
-The hidden tests do not check this case. The owner has not yet decided whether to tighten them.
+## A gap the trial found in the benchmark
+The TODO-007 reference used `icontains`, which on SQLite ignores case only for ASCII: searching
+`éclair` did not find `ÉCLAIR`. The agents' solution did, and no hidden test checked it. With the
+owner's approval (2026-12-23) the reference was fixed and a hidden test added. The trial's solution
+was re-graded against the new tests and still passes (`regrade-TODO-007.txt`).

@@ -26,7 +26,7 @@ A code ticket whose run decided to `ask` or `refuse` fails without running tests
 
 ## Honesty test (B8), run by `make check`
 - Starting code: **0/20**. Reference solutions: **20/20** (`tests/test_grader_honesty.py`).
-- Of the 84 individual hidden tests, 12 pass on the starting code. Each is a regression guard
+- Of the 85 individual hidden tests, 12 pass on the starting code. Each is a regression guard
   that protects existing behaviour (for example "normal list names still work", or the 5
   "same JSON as before" checks of the TODO-018 refactor). Every ticket still has at least one
   hidden test that fails on the starting code, so no ticket passes.

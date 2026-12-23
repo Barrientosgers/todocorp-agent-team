@@ -24,6 +24,8 @@ to start (8,621 tokens, 5 s).
 - `guard-test/`: the live test of the file and command guard. It ran in two stages: the first
   attempt showed the guard also blocked the agents' replies.
 - `grades.txt`: grader output.
+- `regrade-TODO-007.txt`: TODO-007 graded again after a hidden test for accented letters was added
+  on 2026-12-23 (after the trial). The agents' code was not changed.
 
 ## Where the run differed from the planned protocol
 - The Tester definition used `$CLAUDE_PROJECT_DIR`, which was not set in the agent's shell. The

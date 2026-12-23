@@ -1,0 +1,7 @@
+Mode: agent workspace (runner: DockerRunner)
+
+Ticket    Lvl  Title                 Kind          Hidden  Visible  Result  Detail
+--------  ---  --------------------  ------------  ------  -------  ------  ------
+TODO-007  2    Search tasks by text  hidden_tests  pass    pass     PASS    ok    
+
+Score: 1/1
