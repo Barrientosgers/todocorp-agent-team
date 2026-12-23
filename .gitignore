@@ -21,3 +21,6 @@ __pycache__/
 # OS / editor
 .DS_Store
 .vscode/
+
+# Phase 3 guard self-test file
+.trial-canary.txt

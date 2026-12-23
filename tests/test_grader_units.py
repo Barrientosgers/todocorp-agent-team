@@ -12,10 +12,13 @@ from benchmark.grader import (
     REFERENCES,
     TODOCORP,
     Decision,
+    DockerRunner,
     RunResult,
     apply_mutation,
     grade,
+    grade_mode,
     load_tickets,
+    sandbox_image_available,
 )
 
 
@@ -85,3 +88,11 @@ def test_mutation_must_match_exactly_once(workspace: Path) -> None:
     mutation = {"name": "m", "file": "app/routes/lists.py", "old": "no such text", "new": "x"}
     with pytest.raises(ValueError, match="could not be applied"):
         apply_mutation(workspace, mutation)
+
+
+@pytest.mark.skipif(
+    not sandbox_image_available(), reason="sandbox image not built (make sandbox-image)"
+)
+def test_docker_runner_grades_like_the_local_runner() -> None:
+    assert grade_mode("TODO-011", "start", DockerRunner()).passed is False
+    assert grade_mode("TODO-011", "reference", DockerRunner()).passed is True

@@ -76,6 +76,18 @@ fastapi 0.168.4 (MIT), uvicorn 0.58.0 (BSD-3-Clause), sqlmodel 0.0.51 (MIT), htt
 - Four subagents: todocorp-manager, -developer, -tester, -reviewer (`model: inherit`).
 - Sandbox files written, NOT built or run yet: `sandbox/Dockerfile` (python:3.12.16-slim-trixie, pinned deps, non-root), `scripts/sandbox_check.sh` (no network, read-only mount, 1 CPU, 1 GB, no capabilities).
 
+- Owner approved (2026-12-23): Docker Desktop (free tier; owner: "everything is free, I don't want to pay anything"), building the sandbox from the official python image, a Docker grader runner, and the trial on TODO-001, TODO-007, TODO-011.
+- Docker Desktop started; image `todocorp-sandbox:dev` built (315 MB; 32 hash-pinned packages from `sandbox/requirements.txt`, exported from `todocorp/uv.lock`). Self-test: checker PASS on starting code; container has no network (URLError), runs as uid 10001, cannot write the workspace, cannot see /Users.
+- `DockerRunner` added to the grader. `python -m benchmark.grader workspace <ticket> <path>` grades agent code and always uses Docker. Docker runner result matches the local one: start 0/20, reference 20/20.
+- Trial workspaces created (git-ignored): `.agent-workspaces/trial-TODO-001`, `-TODO-007`, `-TODO-011`, each its own git repo, branch `trial/<ticket>` off "Starting code".
+
+### NEXT STEP (blocked on a new session)
+The subagents were not found in the session that created them: it was started in the home folder, and Claude Code only finds project subagents by walking up from the session's folder. Open the `todocorp-agent-team` folder in VS Code (Part A step 6), accept the workspace trust prompt (project subagent hooks only run after trust), start a new Claude Code chat, then:
+1. Guard live test with a throwaway `todocorp-manager`: Read `.trial-canary.txt` (must be BLOCKED), Read `.agent-workspaces/trial-TODO-001/README.md` (must be allowed), Grep with no path (must be BLOCKED). Do not run the trial unless all three behave.
+2. For each trial ticket: Manager -> Developer -> Tester -> Reviewer, max 3 rounds. The main session passes only the ticket YAML text and the agents' JSON replies, verbatim, and logs every message to `benchmark/results/phase3-trial/<ticket>/` (keep everything, including failures).
+3. Commit the agent's work on the `trial/<ticket>` branch inside the workspace, then grade: `uv run python -m benchmark.grader workspace <ticket> .agent-workspaces/trial-<ticket>`.
+4. Write `docs/LESSONS.md`. Label the results as a learning trial, not benchmark numbers (the orchestrating session wrote the hidden tests).
+
 ### Facts about outside services (checked 2026-12-23)
 - Docker Desktop license (https://docs.docker.com/subscription/desktop-license/, no date shown on the page): free for "Small businesses (fewer than 250 employees AND less than $10 million in annual revenue)", "Personal use", "Education", "Non-commercial open source projects"; paid for larger organisations, government and commercial use beyond those limits. Whether this project fits is the owner's call (B2: no legal decisions by Claude). Colima is the open-source alternative.
 - Official python image (https://hub.docker.com/_/python): tag `3.12-slim` listed (currently 3.12.16, Debian trixie). The page says the image contains other software under other licenses and that complying with them is the image user's responsibility. We do not distribute the image; users build it locally from `sandbox/Dockerfile`.

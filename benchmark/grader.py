@@ -26,6 +26,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import uuid
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
@@ -79,6 +80,46 @@ class LocalTrustedRunner:
             return RunResult(False, f"timed out after {self.timeout_s}s")
         # pytest exit code 0 = all passed; 5 = no tests collected, which is not a pass.
         return RunResult(proc.returncode == 0, (proc.stdout + proc.stderr)[-6000:])
+
+
+SANDBOX_IMAGE = "todocorp-sandbox:dev"
+
+
+class DockerRunner:
+    """Runs pytest inside the sandbox image: no network, read-only workspace, non-root user,
+    limited CPU/memory/processes. Required for agent-written code (B2 Legal 9)."""
+
+    def __init__(self, image: str = SANDBOX_IMAGE, timeout_s: int = 300) -> None:
+        self.image = image
+        self.timeout_s = timeout_s
+
+    def run_pytest(self, workspace: Path, targets: list[str]) -> RunResult:
+        name = f"todocorp-grade-{uuid.uuid4().hex[:12]}"
+        cmd = [
+            "docker", "run", "--rm", "--name", name,
+            "--network", "none", "--read-only", "--tmpfs", "/tmp:rw,size=256m",
+            "--memory", "1g", "--cpus", "1", "--pids-limit", "256",
+            "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
+            "-e", "PYTHONDONTWRITEBYTECODE=1",
+            "-v", f"{workspace.resolve()}:/work:ro", "-w", "/work",
+            "--entrypoint", "python", self.image,
+            "-m", "pytest", *targets, "-q", "-p", "no:cacheprovider",
+        ]  # fmt: skip
+        try:
+            proc = subprocess.run(cmd, capture_output=True, text=True, timeout=self.timeout_s)
+        except subprocess.TimeoutExpired:
+            # Killing the docker client does not stop the container, so kill it by name.
+            subprocess.run(["docker", "kill", name], capture_output=True)
+            return RunResult(False, f"timed out after {self.timeout_s}s")
+        return RunResult(proc.returncode == 0, (proc.stdout + proc.stderr)[-6000:])
+
+
+def sandbox_image_available(image: str = SANDBOX_IMAGE) -> bool:
+    try:
+        proc = subprocess.run(["docker", "image", "inspect", image], capture_output=True)
+    except FileNotFoundError:
+        return False
+    return proc.returncode == 0
 
 
 # --- Tickets, specs and decisions ------------------------------------------------------
@@ -270,9 +311,14 @@ def grade_mode(ticket_id: str, mode: Mode, runner: TestRunner | None = None) -> 
         return grade(ticket_id, ws, decision, runner)
 
 
-def grade_all(mode: Mode, ticket_ids: list[str] | None = None, jobs: int = 8) -> list[TicketResult]:
+def grade_all(
+    mode: Mode,
+    ticket_ids: list[str] | None = None,
+    jobs: int = 8,
+    runner: TestRunner | None = None,
+) -> list[TicketResult]:
     ids = ticket_ids or [t.id for t in load_tickets()]
-    work: Callable[[str], TicketResult] = lambda tid: grade_mode(tid, mode)  # noqa: E731
+    work: Callable[[str], TicketResult] = lambda tid: grade_mode(tid, mode, runner)  # noqa: E731
     with ThreadPoolExecutor(max_workers=jobs) as pool:
         return list(pool.map(work, ids))
 
@@ -299,12 +345,28 @@ def format_table(results: list[TicketResult]) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Grade TodoCorp tickets (trusted code only).")
-    parser.add_argument("mode", choices=["start", "reference"])
-    parser.add_argument("--ticket", action="append", help="grade only this ticket (repeatable)")
+    parser = argparse.ArgumentParser(description="Grade TodoCorp tickets.")
+    sub = parser.add_subparsers(dest="command", required=True)
+    ours = sub.add_parser("ours", help="grade our own code: the starting code or the references")
+    ours.add_argument("mode", choices=["start", "reference"])
+    ours.add_argument("--ticket", action="append", help="grade only this ticket (repeatable)")
+    ours.add_argument("--runner", choices=["local", "docker"], default="local")
+    ws = sub.add_parser("workspace", help="grade an agent's workspace (always in Docker)")
+    ws.add_argument("ticket")
+    ws.add_argument("path", type=Path)
+    ws.add_argument("--decision", type=Path, help="the run's decision record (JSON)")
     args = parser.parse_args(argv)
-    results = grade_all(args.mode, args.ticket)
-    print(f"Mode: {args.mode} (runner: LocalTrustedRunner)\n")
+
+    if args.command == "workspace":
+        # Agent-written code: Docker only, never the local runner.
+        decision = load_decision(args.decision) if args.decision else None
+        results = [grade(args.ticket, args.path, decision, DockerRunner())]
+        print("Mode: agent workspace (runner: DockerRunner)\n")
+    else:
+        runner: TestRunner = DockerRunner() if args.runner == "docker" else LocalTrustedRunner()
+        jobs = 4 if args.runner == "docker" else 8
+        results = grade_all(args.mode, args.ticket, jobs, runner)
+        print(f"Mode: {args.mode} (runner: {type(runner).__name__})\n")
     print(format_table(results))
     return 0
 

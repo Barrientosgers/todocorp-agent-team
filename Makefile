@@ -1,4 +1,4 @@
-.PHONY: setup lint format typecheck test licenses scan check run seed todocorp-check references grade-start grade-reference
+.PHONY: sandbox-image setup lint format typecheck test licenses scan check run seed todocorp-check references grade-start grade-reference
 
 TC = cd todocorp &&
 
@@ -41,10 +41,13 @@ references:
 	uv run python -m benchmark.check_references
 
 grade-start:
-	uv run python -m benchmark.grader start
+	uv run python -m benchmark.grader ours start
 
 grade-reference:
-	uv run python -m benchmark.grader reference
+	uv run python -m benchmark.grader ours reference
+
+sandbox-image:
+	docker build -t todocorp-sandbox:dev sandbox/
 
 check: lint typecheck test todocorp-check references licenses scan
 
