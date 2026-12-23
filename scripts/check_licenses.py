@@ -29,8 +29,10 @@ def part_ok(part: str) -> bool:
 
 
 def main() -> int:
+    # Optional argument: the python of another environment to scan (e.g. TodoCorp's venv).
+    target = ["--python", sys.argv[1]] if len(sys.argv) > 1 else []
     out = subprocess.run(
-        [sys.executable, "-m", "piplicenses", "--format=json"],
+        [sys.executable, "-m", "piplicenses", "--format=json", *target],
         check=True, capture_output=True, text=True,
     ).stdout  # fmt: skip
     bad = []

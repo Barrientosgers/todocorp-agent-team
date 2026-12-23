@@ -1,6 +1,6 @@
 # Progress log
 
-## Phase 0: Setup and machine check - awaiting approval (2026-12-22)
+## Phase 0: Setup and machine check - APPROVED (2026-12-23)
 
 ### Machine report (measured 2026-12-22)
 - Apple M2, **8 GB RAM**, 56 GB free disk (460 GB volume, 87% used)
@@ -29,3 +29,22 @@
 ## 2026-12-23: owner decisions
 - Approved: MPL-2.0 transitive dev deps (certifi, pathspec); use of installed Llama 3.2 models; SQLModel for Phase 1; push to private repo.
 - Still open: exact name for the MIT LICENSE (asked again).
+- MIT LICENSE created for "Gerson Barrientos" (text matches GitHub's official MIT template).
+
+## Phase 1: TodoCorp app - awaiting approval (2026-12-23)
+
+### Built
+- `todocorp/` is now a **standalone uv project** (own `pyproject.toml`, `uv.lock`, `.venv`). Why: agents will get a copy of only this folder, so they can never see `benchmark/` (hidden tests, reference solutions, planted-issue list). The Phase 0 placeholders `todocorp/__init__.py` and its smoke test were removed.
+- FastAPI + SQLModel + SQLite app: lists and tasks CRUD, task filters (`list_id`, `completed`), list summary, health check, uniform error format.
+- `todocorp/CONVENTIONS.md`, `todocorp/README.md`, hand-written fake seed data (`make seed`).
+- 32 visible tests (in-memory SQLite, no network).
+- Planted issues (2 bugs, 1 missing test, 1 N+1 query, 1 messy module) documented only in `benchmark/PLANTED_ISSUES.md`. Both bugs were confirmed against the running server on 2026-12-23.
+- Root `make check` now also runs TodoCorp's ruff, mypy and pytest, and the license check scans TodoCorp's environment too. CI syncs both projects.
+
+### New dependencies (licenses checked on PyPI, 2026-12-23)
+fastapi 0.168.4 (MIT), uvicorn 0.58.0 (BSD-3-Clause), sqlmodel 0.0.51 (MIT), httpx 0.29.0 (BSD-3-Clause, dev only, for FastAPI's TestClient). Transitive ones all pass the license check.
+
+### Open questions / flags
+- Size: app + tests = 817 lines, below the spec's "about 1,000-1,500". Tickets will add features; ask the owner whether to grow the base app.
+- Starlette warns that `httpx` with its TestClient is deprecated in favour of `httpx2` (BSD-3-Clause, github.com/pydantic/httpx2). Not switched: needs owner approval.
+- Timestamps come back from SQLite without a time zone; fine for now, may matter for a due-date ticket.

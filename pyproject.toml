@@ -22,7 +22,7 @@ packages = []
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-extend-exclude = ["benchmark/hidden_tests", "benchmark/reference_solutions"]
+extend-exclude = ["benchmark/hidden_tests", "benchmark/reference_solutions", "todocorp"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
@@ -30,9 +30,9 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 [tool.mypy]
 python_version = "3.12"
 strict = true
-files = ["agentteam", "todocorp", "tests"]
+files = ["agentteam", "tests", "scripts"]
 explicit_package_bases = true
 
 [tool.pytest.ini_options]
-testpaths = ["tests", "todocorp/tests"]
+testpaths = ["tests"]
 addopts = "-ra"

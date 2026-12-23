@@ -1,4 +1,4 @@
-# Local hooks run the tools pinned in uv.lock (no extra downloads, no network).
+# Local hooks run the tools pinned in the uv lockfiles (no extra downloads, no network).
 repos:
   - repo: local
     hooks:
@@ -7,13 +7,21 @@ repos:
         entry: uv run ruff check
         language: system
         types: [python]
+        exclude: ^todocorp/
       - id: ruff-format
         name: ruff format check
         entry: uv run ruff format --check
         language: system
         types: [python]
+        exclude: ^todocorp/
+      - id: todocorp-ruff
+        name: ruff lint + format (todocorp)
+        entry: bash -c 'cd todocorp && uv run ruff check . && uv run ruff format --check .'
+        language: system
+        files: ^todocorp/.*\.py$
+        pass_filenames: false
       - id: detect-secrets
         name: secret scan (detect-secrets)
         entry: uv run detect-secrets-hook --baseline .secrets.baseline
         language: system
-        exclude: ^(uv\.lock|\.secrets\.baseline)$
+        exclude: ^(uv\.lock|todocorp/uv\.lock|\.secrets\.baseline)$

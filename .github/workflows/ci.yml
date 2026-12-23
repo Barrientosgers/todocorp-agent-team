@@ -13,5 +13,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.2
       - run: uv sync --locked
+      - run: uv sync --locked
+        working-directory: todocorp
       - run: make check
       # This job never calls a real LLM (no Ollama, no API keys).
