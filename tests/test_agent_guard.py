@@ -64,3 +64,20 @@ def test_other_tools_and_bad_input_are_blocked() -> None:
         [sys.executable, str(GUARD)], input="not json", capture_output=True, text=True
     )
     assert proc.returncode == 2
+
+
+def test_git_internals_are_blocked() -> None:
+    hook = WS / ".git" / "hooks" / "pre-commit"
+    assert run_guard("Write", {"file_path": str(hook), "content": "x"}) == 2
+    assert run_guard("Edit", {"file_path": str(WS / ".GIT" / "config"), "old_string": "a"}) == 2
+    assert run_guard("Read", {"file_path": str(WS / ".gitignore")}) == 0
+
+
+def test_a_copy_of_the_sandbox_script_may_not_run() -> None:
+    fake = WS / "scripts" / "sandbox_check.sh"
+    assert run_guard("Bash", {"command": f"{fake} {WS}"}) == 2
+    assert run_guard("Bash", {"command": f"{ROOT}/scripts/sandbox_check.sh {WS}"}) == 0
+
+
+def test_an_agent_may_return_its_reply() -> None:
+    assert run_guard("SubagentHandback", {"message": "{}"}) == 0

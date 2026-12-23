@@ -7,8 +7,11 @@ Rules:
 - File tools (Read, Edit, Write, Glob, Grep, NotebookEdit) may only touch paths inside
   `.agent-workspaces/` of this project. A missing path is denied, because Glob and Grep would
   otherwise search the whole project, which contains benchmark/ (hidden tests and answers).
+  Anything inside a `.git` directory is denied: the main session runs git on the host, so an
+  agent-written hook or config there would execute outside the sandbox.
 - Bash may only run the sandbox checker: `scripts/sandbox_check.sh <workspace>`, which runs
   the tools inside Docker with no network. Nothing an agent wrote ever runs on the host.
+- `SubagentHandback` is allowed: it is how a subagent returns its reply to the main session.
 - Any other tool is denied.
 
 Fail closed: if the input cannot be understood, the call is blocked.
@@ -24,9 +27,15 @@ from pathlib import Path
 PROJECT = Path(os.environ.get("CLAUDE_PROJECT_DIR") or Path(__file__).resolve().parents[2])
 WORKSPACES = (PROJECT / ".agent-workspaces").resolve()
 FILE_TOOLS = {"Read", "Edit", "Write", "Glob", "Grep", "NotebookEdit"}
+REPLY_TOOL = "SubagentHandback"
 PATH_KEYS = ("file_path", "path", "notebook_path")
+SANDBOX_SCRIPT = "scripts/sandbox_check.sh"
 SANDBOX_CMD = re.compile(
-    r"^(?:\"?\$CLAUDE_PROJECT_DIR\"?/|\S*/)?scripts/sandbox_check\.sh ([A-Za-z0-9_./-]+)$"
+    r"^(?:\"?\$CLAUDE_PROJECT_DIR\"?/|"
+    + re.escape(f"{PROJECT}/")
+    + r")?"
+    + re.escape(SANDBOX_SCRIPT)
+    + r" ([A-Za-z0-9_./-]+)$"
 )
 
 
@@ -40,10 +49,11 @@ def inside_workspaces(raw: str) -> bool:
     if not path.is_absolute():
         path = Path.cwd() / path
     try:
-        path.resolve().relative_to(WORKSPACES)
+        relative = path.resolve().relative_to(WORKSPACES)
     except ValueError:
         return False
-    return True
+    # macOS file names ignore case, so ".GIT" is the same directory as ".git".
+    return ".git" not in (part.lower() for part in relative.parts)
 
 
 def check_file_tool(tool: str, tool_input: dict) -> None:
@@ -78,6 +88,8 @@ def main() -> None:
         check_file_tool(tool, tool_input)
     elif tool == "Bash":
         check_bash(tool_input)
+    elif tool == REPLY_TOOL:
+        pass
     else:
         block(f"tool {tool} is not allowed for trial agents")
     sys.exit(0)
