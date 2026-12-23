@@ -31,7 +31,7 @@
 - Still open: exact name for the MIT LICENSE (asked again).
 - MIT LICENSE created for "Gerson Barrientos" (text matches GitHub's official MIT template).
 
-## Phase 1: TodoCorp app - awaiting approval (2026-12-23)
+## Phase 1: TodoCorp app - APPROVED (2026-12-23)
 
 ### Built
 - `todocorp/` is now a **standalone uv project** (own `pyproject.toml`, `uv.lock`, `.venv`). Why: agents will get a copy of only this folder, so they can never see `benchmark/` (hidden tests, reference solutions, planted-issue list). The Phase 0 placeholders `todocorp/__init__.py` and its smoke test were removed.
@@ -42,9 +42,9 @@
 - Root `make check` now also runs TodoCorp's ruff, mypy and pytest, and the license check scans TodoCorp's environment too. CI syncs both projects.
 
 ### New dependencies (licenses checked on PyPI, 2026-12-23)
-fastapi 0.168.4 (MIT), uvicorn 0.58.0 (BSD-3-Clause), sqlmodel 0.0.51 (MIT), httpx 0.29.0 (BSD-3-Clause, dev only, for FastAPI's TestClient). Transitive ones all pass the license check.
+fastapi 0.168.4 (MIT), uvicorn 0.58.0 (BSD-3-Clause), sqlmodel 0.0.51 (MIT), httpx2 2.18.1 (BSD-3-Clause, dev only, for FastAPI's TestClient; replaced httpx 0.29.0 on 2026-12-23 at owner request after a Starlette deprecation warning). Transitive ones all pass the license check.
 
 ### Open questions / flags
-- Size: app + tests = 817 lines, below the spec's "about 1,000-1,500". Tickets will add features; ask the owner whether to grow the base app.
-- Starlette warns that `httpx` with its TestClient is deprecated in favour of `httpx2` (BSD-3-Clause, github.com/pydantic/httpx2). Not switched: needs owner approval.
+- Size: app + tests = 817 lines, below the spec's "about 1,000-1,500". Owner decided 2026-12-23: keep it small; tickets add the features.
+- Switched `httpx` to `httpx2` (owner approved 2026-12-23); the deprecation warning is gone.
 - Timestamps come back from SQLite without a time zone; fine for now, may matter for a due-date ticket.
