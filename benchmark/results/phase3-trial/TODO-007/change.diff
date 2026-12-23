@@ -1,0 +1,216 @@
+diff --git a/README.md b/README.md
+index 9e76bb5..bcca294 100644
+--- a/README.md
++++ b/README.md
+@@ -11,7 +11,7 @@ TodoCorp is a fictional company created for this benchmark.
+ | GET, POST | `/lists` | List all lists (with task counts), create a list |
+ | GET, PATCH, DELETE | `/lists/{list_id}` | Read, rename, delete a list |
+ | GET | `/lists/{list_id}/summary` | Progress summary for one list |
+-| GET, POST | `/tasks` | List tasks (filter by `list_id`, `completed`), create a task |
++| GET, POST | `/tasks` | List tasks (filter by `list_id`, `completed`; search title and description with `q`, 1-100 characters, ignoring case), create a task |
+ | GET, PATCH, DELETE | `/tasks/{task_id}` | Read, update, delete a task |
+ 
+ See `CONVENTIONS.md` for how we write code here and which commands to run.
+diff --git a/app/database.py b/app/database.py
+index 79ad9ae..a82e8dc 100644
+--- a/app/database.py
++++ b/app/database.py
+@@ -1,22 +1,32 @@
+ """Database engine and the per-request session dependency."""
+ 
++import sqlite3
+ from collections.abc import Iterator
+ from typing import Annotated
+ 
+ from fastapi import Depends, Request
+-from sqlalchemy import Engine
++from sqlalchemy import Engine, event
+ from sqlalchemy.pool import StaticPool
+ from sqlmodel import Session, SQLModel, create_engine
+ 
+ IN_MEMORY_URL = "sqlite://"
+ 
+ 
++def register_sqlite_functions(connection: sqlite3.Connection, _record: object) -> None:
++    """Add `casefold()` to SQL: SQLite's own `lower()` and `LIKE` only ignore case for ASCII."""
++    connection.create_function("casefold", 1, str.casefold, deterministic=True)
++
++
+ def make_engine(url: str) -> Engine:
+     """Create an engine. In-memory SQLite uses one shared connection so every request sees it."""
+     if url == IN_MEMORY_URL:
+-        return create_engine(url, connect_args={"check_same_thread": False}, poolclass=StaticPool)
+-    connect_args = {"check_same_thread": False} if url.startswith("sqlite") else {}
+-    return create_engine(url, connect_args=connect_args)
++        engine = create_engine(url, connect_args={"check_same_thread": False}, poolclass=StaticPool)
++    else:
++        connect_args = {"check_same_thread": False} if url.startswith("sqlite") else {}
++        engine = create_engine(url, connect_args=connect_args)
++    if engine.dialect.name == "sqlite":
++        event.listen(engine, "connect", register_sqlite_functions)
++    return engine
+ 
+ 
+ def init_db(engine: Engine) -> None:
+diff --git a/app/routes/tasks.py b/app/routes/tasks.py
+index 9c095bc..33817e3 100644
+--- a/app/routes/tasks.py
++++ b/app/routes/tasks.py
+@@ -1,7 +1,9 @@
+ """Endpoints for tasks."""
+ 
+-from fastapi import APIRouter, Response
+-from sqlmodel import col, select
++from typing import Annotated
++
++from fastapi import APIRouter, Query, Response
++from sqlmodel import col, func, or_, select
+ 
+ from app.database import SessionDep
+ from app.errors import NotFoundError
+@@ -24,9 +26,20 @@ def ensure_list_exists(session: SessionDep, list_id: int) -> None:
+ 
+ @router.get("", response_model=list[TaskRead])
+ def list_tasks(
+-    session: SessionDep, list_id: int | None = None, completed: bool | None = None
++    session: SessionDep,
++    list_id: int | None = None,
++    completed: bool | None = None,
++    q: Annotated[str | None, Query(min_length=1, max_length=100)] = None,
+ ) -> list[Task]:
+     query = select(Task).order_by(col(Task.id))
++    if q is not None:
++        text = q.casefold()
++        query = query.where(
++            or_(
++                func.casefold(col(Task.title)).contains(text, autoescape=True),
++                func.casefold(col(Task.description)).contains(text, autoescape=True),
++            )
++        )
+     if list_id is not None:
+         query = query.where(Task.list_id == list_id)
+     if completed is not None:
+diff --git a/tests/test_tasks.py b/tests/test_tasks.py
+index bb19aee..1ac5e18 100644
+--- a/tests/test_tasks.py
++++ b/tests/test_tasks.py
+@@ -1,11 +1,21 @@
+ from collections.abc import Callable
++from pathlib import Path
+ from typing import Any
+ 
++import pytest
+ from fastapi.testclient import TestClient
+ 
++from app.main import create_app
++
+ Json = dict[str, Any]
+ 
+ 
++def search_titles(client: TestClient, **params: str | int) -> list[str]:
++    response = client.get("/tasks", params=params)
++    assert response.status_code == 200
++    return [task["title"] for task in response.json()]
++
++
+ def test_create_task_returns_201_with_defaults(
+     client: TestClient, make_list: Callable[..., Json]
+ ) -> None:
+@@ -73,6 +83,97 @@ def test_list_tasks_filters_by_completed(
+     assert [task["title"] for task in open_] == ["Open"]
+ 
+ 
++def test_search_matches_title_or_description_in_id_order(
++    client: TestClient, make_list: Callable[..., Json], make_task: Callable[..., Json]
++) -> None:
++    list_id = make_list()["id"]
++    make_task(list_id, title="Zebra report")
++    make_task(list_id, title="Dishes")
++    make_task(list_id, title="Call Sam", description="About the report")
++    make_task(list_id, title="Report", description="The report")
++
++    assert search_titles(client, q="report") == ["Zebra report", "Call Sam", "Report"]
++
++
++def test_search_without_a_match_returns_an_empty_list(
++    client: TestClient, make_task: Callable[..., Json]
++) -> None:
++    make_task(title="Dishes")
++    assert search_titles(client, q="report") == []
++
++
++@pytest.mark.parametrize(
++    ("title", "q"),
++    [("Buy MILK", "milk"), ("buy milk", "MILK"), ("ÉCLAIR", "éclair"), ("éclair", "ÉCLAIR")],
++)
++def test_search_ignores_case(
++    client: TestClient, make_task: Callable[..., Json], title: str, q: str
++) -> None:
++    make_task(title=title)
++    assert search_titles(client, q=q) == [title]
++
++
++def test_search_works_with_a_file_database(tmp_path: Path) -> None:
++    with TestClient(create_app(f"sqlite:///{tmp_path / 'todo.db'}")) as client:
++        list_id = client.post("/lists", json={"name": "Food"}).json()["id"]
++        client.post("/tasks", json={"title": "ÉCLAIR", "list_id": list_id})
++
++        assert search_titles(client, q="éclair") == ["ÉCLAIR"]
++
++
++@pytest.mark.parametrize(
++    ("q", "expected"),
++    [("%", "100% done"), ("_", "snake_case"), ("/", "and/or")],
++)
++def test_search_treats_wildcard_characters_literally(
++    client: TestClient,
++    make_list: Callable[..., Json],
++    make_task: Callable[..., Json],
++    q: str,
++    expected: str,
++) -> None:
++    list_id = make_list()["id"]
++    for title in ["Plain", "100% done", "snake_case", "and/or"]:
++        make_task(list_id, title=title)
++
++    assert search_titles(client, q=q) == [expected]
++
++
++def test_search_combines_with_the_other_filters(
++    client: TestClient, make_list: Callable[..., Json], make_task: Callable[..., Json]
++) -> None:
++    work = make_list("Work")["id"]
++    home = make_list("Home")["id"]
++    make_task(work, title="Work open report")
++    make_task(work, title="Work closed", description="report", completed=True)
++    make_task(home, title="Home open", description="report")
++    make_task(home, title="Home closed report", completed=True)
++    make_task(work, title="Unrelated")
++
++    assert search_titles(client, q="report", list_id=work) == ["Work open report", "Work closed"]
++    assert search_titles(client, q="report", completed="true") == [
++        "Work closed",
++        "Home closed report",
++    ]
++    assert search_titles(client, q="report", completed="false") == [
++        "Work open report",
++        "Home open",
++    ]
++    assert search_titles(client, q="report", list_id=work, completed="true") == ["Work closed"]
++
++
++@pytest.mark.parametrize("length", [1, 100])
++def test_search_accepts_q_at_the_length_limits(client: TestClient, length: int) -> None:
++    assert client.get("/tasks", params={"q": "x" * length}).status_code == 200
++
++
++@pytest.mark.parametrize("length", [0, 101])
++def test_search_rejects_q_outside_the_length_limits(client: TestClient, length: int) -> None:
++    response = client.get("/tasks", params={"q": "x" * length})
++    assert response.status_code == 422
++    assert response.json()["error"]["code"] == "validation_error"
++
++
+ def test_get_task_returns_the_task(client: TestClient, make_task: Callable[..., Json]) -> None:
+     created = make_task(title="Call the plumber")
+     response = client.get(f"/tasks/{created['id']}")

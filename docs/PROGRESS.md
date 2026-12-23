@@ -49,7 +49,7 @@ fastapi 0.168.4 (MIT), uvicorn 0.58.0 (BSD-3-Clause), sqlmodel 0.0.51 (MIT), htt
 - Switched `httpx` to `httpx2` (owner approved 2026-12-23); the deprecation warning is gone.
 - Timestamps come back from SQLite without a time zone; fine for now, may matter for a due-date ticket.
 
-## Phase 2: Tickets, hidden tests, grader - awaiting approval (2026-12-23)
+## Phase 2: Tickets, hidden tests, grader - done; owner moved on to Phase 3 (2026-12-23)
 
 ### Built
 - 20 tickets in `tickets/` (levels 5/5/4/3/3), titles approved by the owner on 2026-12-23.
@@ -69,7 +69,7 @@ fastapi 0.168.4 (MIT), uvicorn 0.58.0 (BSD-3-Clause), sqlmodel 0.0.51 (MIT), htt
 - A first version of a TODO-007 hidden test passed on the starting code by accident; found by counting passing hidden tests on the start, then tightened.
 - Reference solutions do not add their own visible tests (except TODO-003, which is about tests). They prove the tickets are solvable; they are not shown to agents.
 
-## Phase 3: Claude Code subagent trial - in progress (2026-12-23)
+## Phase 3: Claude Code subagent trial - awaiting approval (2026-12-23)
 
 ### Done so far
 - Read the current docs: https://code.claude.com/docs/en/sub-agents and https://code.claude.com/docs/en/hooks (2026-12-23). Format: Markdown + YAML frontmatter in `.claude/agents/`; `name` and `description` required. Frontmatter cannot restrict paths, so each trial agent carries a `PreToolUse` hook (`.claude/hooks/agent_guard.py`) that blocks file access outside `.agent-workspaces/` and any Bash command except the Docker sandbox checker. Some hook input field names came back only as a docs summary, so the guard fails closed and denies any call it cannot verify. Unit-tested in `tests/test_agent_guard.py`.
@@ -81,12 +81,16 @@ fastapi 0.168.4 (MIT), uvicorn 0.58.0 (BSD-3-Clause), sqlmodel 0.0.51 (MIT), htt
 - `DockerRunner` added to the grader. `python -m benchmark.grader workspace <ticket> <path>` grades agent code and always uses Docker. Docker runner result matches the local one: start 0/20, reference 20/20.
 - Trial workspaces created (git-ignored): `.agent-workspaces/trial-TODO-001`, `-TODO-007`, `-TODO-011`, each its own git repo, branch `trial/<ticket>` off "Starting code".
 
-### NEXT STEP (blocked on a new session)
-The subagents were not found in the session that created them: it was started in the home folder, and Claude Code only finds project subagents by walking up from the session's folder. Open the `todocorp-agent-team` folder in VS Code (Part A step 6), accept the workspace trust prompt (project subagent hooks only run after trust), start a new Claude Code chat, then:
-1. Guard live test with a throwaway `todocorp-manager`: Read `.trial-canary.txt` (must be BLOCKED), Read `.agent-workspaces/trial-TODO-001/README.md` (must be allowed), Grep with no path (must be BLOCKED). Do not run the trial unless all three behave.
-2. For each trial ticket: Manager -> Developer -> Tester -> Reviewer, max 3 rounds. The main session passes only the ticket YAML text and the agents' JSON replies, verbatim, and logs every message to `benchmark/results/phase3-trial/<ticket>/` (keep everything, including failures).
-3. Commit the agent's work on the `trial/<ticket>` branch inside the workspace, then grade: `uv run python -m benchmark.grader workspace <ticket> .agent-workspaces/trial-<ticket>`.
-4. Write `docs/LESSONS.md`. Label the results as a learning trial, not benchmark numbers (the orchestrating session wrote the hidden tests).
+### Trial (2026-12-23)
+- Guard live test found it blocked the agents' own replies; fixed. Also closed two holes (`.git/` writes, copied sandbox script).
+- TODO-001, 007, 011: all passed hidden and visible tests in one round, all approved 5/5. A learning trial, not benchmark numbers.
+- Logs: `benchmark/results/phase3-trial/`. Lessons: `docs/LESSONS.md`.
+- Trial code stays on the `trial/<ticket>` branches inside `.agent-workspaces/` (git-ignored, local only). Nothing from it was merged into `todocorp/`.
+
+### Open questions / known limits
+- TODO-007 reference solution is ASCII-only for case-insensitive search; hidden tests do not check non-ASCII. Owner to decide.
+- The retry loop, escalation, ask and refuse paths were not exercised.
+- The corrected `tester.md` has not been re-run.
 
 ### Facts about outside services (checked 2026-12-23)
 - Docker Desktop license (https://docs.docker.com/subscription/desktop-license/, no date shown on the page): free for "Small businesses (fewer than 250 employees AND less than $10 million in annual revenue)", "Personal use", "Education", "Non-commercial open source projects"; paid for larger organisations, government and commercial use beyond those limits. Whether this project fits is the owner's call (B2: no legal decisions by Claude). Colima is the open-source alternative.

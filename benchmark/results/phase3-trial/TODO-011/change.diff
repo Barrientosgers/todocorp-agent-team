@@ -1,0 +1,51 @@
+diff --git a/app/routes/tasks.py b/app/routes/tasks.py
+index 9c095bc..182091d 100644
+--- a/app/routes/tasks.py
++++ b/app/routes/tasks.py
+@@ -56,7 +56,7 @@ def update_task(task_id: int, payload: TaskUpdate, session: SessionDep) -> Task:
+         task.title = payload.title
+     if payload.description is not None:
+         task.description = payload.description
+-    if payload.completed:
++    if payload.completed is not None:
+         task.completed = payload.completed
+     if payload.list_id is not None:
+         ensure_list_exists(session, payload.list_id)
+diff --git a/tests/test_tasks.py b/tests/test_tasks.py
+index bb19aee..81e5a93 100644
+--- a/tests/test_tasks.py
++++ b/tests/test_tasks.py
+@@ -105,6 +105,33 @@ def test_update_task_can_mark_it_completed(
+     assert response.json()["completed"] is True
+ 
+ 
++def test_update_task_can_reopen_a_completed_task(
++    client: TestClient, make_task: Callable[..., Json]
++) -> None:
++    created = make_task(completed=True)
++    response = client.patch(f"/tasks/{created['id']}", json={"completed": False})
++    assert response.status_code == 200
++    assert response.json()["completed"] is False
++    assert client.get(f"/tasks/{created['id']}").json()["completed"] is False
++
++
++def test_update_task_without_completed_keeps_it_completed(
++    client: TestClient, make_task: Callable[..., Json]
++) -> None:
++    created = make_task(completed=True)
++    response = client.patch(f"/tasks/{created['id']}", json={"title": "New title"})
++    assert response.json()["completed"] is True
++
++
++def test_update_task_with_null_completed_keeps_it_completed(
++    client: TestClient, make_task: Callable[..., Json]
++) -> None:
++    created = make_task(completed=True)
++    response = client.patch(f"/tasks/{created['id']}", json={"completed": None})
++    assert response.status_code == 200
++    assert response.json()["completed"] is True
++
++
+ def test_update_task_can_move_it_to_another_list(
+     client: TestClient, make_list: Callable[..., Json], make_task: Callable[..., Json]
+ ) -> None:

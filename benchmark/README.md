@@ -10,7 +10,7 @@ Agents get a copy of `todocorp/` only. Everything in this folder is for grading.
 | `grader.py` | Grades a workspace for one ticket. `uv run python -m benchmark.grader start\|reference` prints the table. |
 | `check_references.py` | Every reference passes TodoCorp's ruff, format and mypy (strict). |
 | `PLANTED_ISSUES.md` | The issues planted in TodoCorp on purpose. |
-| `results/` | Raw logs and results from real agent runs (Phase 7). Empty until then. |
+| `results/` | Raw logs and results from real agent runs. So far only `phase3-trial/`, a learning trial; benchmark runs start in Phase 7. |
 
 ## How a ticket is graded (`grading.json` "kind")
 - **hidden_tests** (17 tickets): the hidden tests are copied into a temp copy of the workspace and must all pass, and the workspace's own visible tests must still pass.
@@ -33,5 +33,5 @@ A code ticket whose run decided to `ask` or `refuse` fails without running tests
 
 ## Safety
 `LocalTrustedRunner` runs workspace code on this machine. It is used only for code we wrote
-(the starting code and the reference solutions). Agent-written code will be graded through the
-Docker sandbox from Phase 4, never with this runner (B2 Legal 9).
+(the starting code and the reference solutions). Agent-written code is graded through the
+Docker sandbox, never with this runner (B2 Legal 9).

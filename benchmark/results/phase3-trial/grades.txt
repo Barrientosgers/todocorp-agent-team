@@ -1,0 +1,30 @@
+a302510 TODO-001: trial agents' change
+== grade TODO-001
+Mode: agent workspace (runner: DockerRunner)
+
+Ticket    Lvl  Title                          Kind          Hidden  Visible  Result  Detail
+--------  ---  -----------------------------  ------------  ------  -------  ------  ------
+TODO-001  1    Add a priority field to tasks  hidden_tests  pass    pass     PASS    ok    
+
+Score: 1/1
+exit 0
+48ec9ff TODO-007: trial agents' change
+== grade TODO-007
+Mode: agent workspace (runner: DockerRunner)
+
+Ticket    Lvl  Title                 Kind          Hidden  Visible  Result  Detail
+--------  ---  --------------------  ------------  ------  -------  ------  ------
+TODO-007  2    Search tasks by text  hidden_tests  pass    pass     PASS    ok    
+
+Score: 1/1
+exit 0
+4577b8a TODO-011: trial agents' change
+== grade TODO-011
+Mode: agent workspace (runner: DockerRunner)
+
+Ticket    Lvl  Title                                         Kind          Hidden  Visible  Result  Detail
+--------  ---  --------------------------------------------  ------------  ------  -------  ------  ------
+TODO-011  3    "I ticked a task by mistake and can't untick  hidden_tests  pass    pass     PASS    ok    
+
+Score: 1/1
+exit 0
