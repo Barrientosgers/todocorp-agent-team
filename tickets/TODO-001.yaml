@@ -1,0 +1,14 @@
+id: TODO-001
+title: Add a priority field to tasks
+level: 1
+type: feature
+reporter: Product team
+user_story: As a user, I want to give each task a priority, so that I can see what matters first.
+description: |
+  Tasks need a priority of "low", "medium" or "high".
+acceptance_criteria:
+  - Tasks have a `priority` field with the values "low", "medium" or "high".
+  - New tasks get "medium" when no priority is sent.
+  - "`POST /tasks` and `PATCH /tasks/{task_id}` accept a priority."
+  - Any other value returns 422 with error code `validation_error`.
+  - Every task response includes `priority`.

@@ -1,0 +1,14 @@
+id: TODO-017
+title: Archive lists
+level: 4
+type: feature
+reporter: Product team
+user_story: As a user, I want to archive lists I no longer use, so that my sidebar stays tidy without losing anything.
+description: |
+  Suggested split: database (an archived flag), archive endpoints, and the rules for archived lists.
+acceptance_criteria:
+  - "Every list response includes `archived` (false for new lists)."
+  - "`POST /lists/{list_id}/archive` and `POST /lists/{list_id}/unarchive` set it and return 200 with the list. Unknown ids return 404."
+  - "`GET /lists` hides archived lists unless `include_archived=true` is sent."
+  - "`GET /lists/{list_id}` still returns an archived list."
+  - "Creating a task in an archived list, or moving a task into one, returns 409 with error code `conflict` and the message `List <id> is archived.`"

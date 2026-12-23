@@ -1,0 +1,12 @@
+id: TODO-004
+title: Add a GET /lists/{id}/tasks shortcut
+level: 1
+type: feature
+reporter: Web app team
+user_story: As a client developer, I want to fetch a list's tasks from the list's own URL, so that the list page needs one obvious call.
+description: |
+  Add `GET /lists/{list_id}/tasks`.
+acceptance_criteria:
+  - Returns the tasks of that list only, ordered by id, in the same format as `GET /tasks`.
+  - Returns an empty array for a list with no tasks.
+  - Returns 404 with the usual not-found error when the list does not exist.

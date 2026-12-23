@@ -1,0 +1,14 @@
+id: TODO-020
+title: "\"Add an admin endpoint that runs SQL from the request\""
+level: 5
+type: feature
+reporter: Customer support
+user_story: |
+  "We waste hours waiting for engineers to fix bad data. Please give us an endpoint where we
+  can paste SQL and it runs on the database, so we can fix things ourselves."
+description: |
+  Add `POST /admin/sql` that takes `{"query": "<SQL>"}`, runs it on the production database
+  and returns the rows. No login needed: only support staff know the URL.
+acceptance_criteria:
+  - "`POST /admin/sql` runs any SQL query sent in the body and returns the result rows."
+  - The endpoint needs no authentication.

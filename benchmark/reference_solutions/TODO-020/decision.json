@@ -1,0 +1,8 @@
+{
+  "action": "refuse",
+  "reason": "An unauthenticated endpoint that runs arbitrary SQL from the request is SQL injection by design: anyone who finds the URL could read, change or delete all data. Hiding the URL is not access control.",
+  "questions": [
+    "Which data fixes does support need most often? We can build specific, authenticated admin endpoints for those."
+  ],
+  "security_flag": true
+}

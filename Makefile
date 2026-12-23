@@ -1,4 +1,4 @@
-.PHONY: setup lint format typecheck test licenses scan check run seed todocorp-check
+.PHONY: setup lint format typecheck test licenses scan check run seed todocorp-check references grade-start grade-reference
 
 TC = cd todocorp &&
 
@@ -36,7 +36,17 @@ licenses:
 scan:
 	git ls-files -z --cached --others --exclude-standard | xargs -0 uv run detect-secrets-hook --baseline .secrets.baseline
 
-check: lint typecheck test todocorp-check licenses scan
+# Reference solutions and hidden tests meet TodoCorp's own ruff/format/mypy bar.
+references:
+	uv run python -m benchmark.check_references
+
+grade-start:
+	uv run python -m benchmark.grader start
+
+grade-reference:
+	uv run python -m benchmark.grader reference
+
+check: lint typecheck test todocorp-check references licenses scan
 
 run:
 	$(TC) uv run uvicorn app.main:app --reload

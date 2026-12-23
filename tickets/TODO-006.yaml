@@ -1,0 +1,14 @@
+id: TODO-006
+title: Due dates with an overdue filter
+level: 2
+type: feature
+reporter: Product team
+user_story: As a user, I want to give tasks a due date and see which ones are overdue, so that nothing slips.
+description: |
+  Tasks get an optional due date (a calendar date, no time). Users want to filter overdue tasks.
+acceptance_criteria:
+  - Tasks have an optional `due_date` field in `YYYY-MM-DD` format; it is `null` when not set.
+  - "`POST /tasks` and `PATCH /tasks/{task_id}` accept `due_date`; an invalid date returns 422."
+  - "`GET /tasks?overdue=true` returns only overdue tasks: not completed, with a due date before today (UTC)."
+  - "`GET /tasks?overdue=false` returns every task that is not overdue (including tasks with no due date)."
+  - The overdue filter can be combined with the existing filters.

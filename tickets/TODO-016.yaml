@@ -1,0 +1,17 @@
+id: TODO-016
+title: Tags on tasks
+level: 4
+type: feature
+reporter: Product team
+user_story: As a user, I want to tag tasks across lists (like "urgent" or "phone"), so that I can see related tasks together.
+description: |
+  Tags are shared across all lists. A task can have many tags and a tag many tasks.
+  Suggested split: database (tags and the task-tag link), tag endpoints, task endpoints and filter.
+acceptance_criteria:
+  - "`POST /tags` with `{\"name\"}` creates a tag (201, `{\"id\", \"name\"}`). Names are 1 to 30 characters; otherwise 422. A name that already exists returns 409 with error code `conflict`."
+  - "`GET /tags` lists all tags ordered by name."
+  - "`POST /tasks/{task_id}/tags` with `{\"tag_id\"}` attaches a tag (204). Attaching it twice is fine (still 204)."
+  - "`DELETE /tasks/{task_id}/tags/{tag_id}` detaches it (204). Detaching a tag that is not attached is fine (still 204)."
+  - Unknown task or tag ids return 404 with the usual not-found error.
+  - Every task response includes `tags`, a list of tag names ordered by name.
+  - "`GET /tasks?tag=<name>` returns only tasks with that tag, and works with the other filters."

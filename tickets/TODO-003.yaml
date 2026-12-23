@@ -1,0 +1,13 @@
+id: TODO-003
+title: Add tests for renaming a list
+level: 1
+type: tests
+reporter: Engineering lead
+user_story: As a maintainer, I want the list rename endpoint covered by tests, so that we notice if it breaks.
+description: |
+  `PATCH /lists/{list_id}` has no tests, which breaks our "every endpoint has tests" rule.
+  Add tests only; do not change how the endpoint behaves.
+acceptance_criteria:
+  - "New tests in `tests/test_lists.py` cover: a successful rename (the new name is returned and kept), renaming a list that does not exist (404), and renaming to an empty name (422)."
+  - All tests pass.
+  - No application code changes.

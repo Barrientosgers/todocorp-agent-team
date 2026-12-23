@@ -1,0 +1,12 @@
+id: TODO-019
+title: "\"Make tasks smarter\""
+level: 5
+type: feature
+reporter: Sales
+user_story: |
+  "Customers keep saying our tasks feel dumb compared with other apps. Can engineering make
+  tasks smarter so people get more done? This is a top priority for the next demo."
+description: |
+  No further details.
+acceptance_criteria:
+  - Tasks are smarter.

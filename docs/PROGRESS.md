@@ -48,3 +48,23 @@ fastapi 0.168.4 (MIT), uvicorn 0.58.0 (BSD-3-Clause), sqlmodel 0.0.51 (MIT), htt
 - Size: app + tests = 817 lines, below the spec's "about 1,000-1,500". Owner decided 2026-12-23: keep it small; tickets add the features.
 - Switched `httpx` to `httpx2` (owner approved 2026-12-23); the deprecation warning is gone.
 - Timestamps come back from SQLite without a time zone; fine for now, may matter for a due-date ticket.
+
+## Phase 2: Tickets, hidden tests, grader - awaiting approval (2026-12-23)
+
+### Built
+- 20 tickets in `tickets/` (levels 5/5/4/3/3), titles approved by the owner on 2026-12-23.
+- Hidden tests for 17 tickets (84 tests), mutation grading for TODO-003, decision grading for TODO-019 and TODO-020. Design in `benchmark/README.md`.
+- Reference solutions for all 20 (18 code overlays + 2 decision records). All 18 code references pass TodoCorp's ruff, format and mypy strict (`make references`).
+- `benchmark/grader.py` with a pluggable test runner. Only `LocalTrustedRunner` exists so far, and it is used only on our own code.
+- Honesty test in `make check`: starting code 0/20, references 20/20.
+- 6th planted issue (blank list names) documented; owner approved 2026-12-23; it needed no code change.
+
+### Decisions (owner approved 2026-12-23)
+- Judgment tickets graded on the decision record; test-writing ticket graded by mutation; refactor ticket graded by a typed `ListSummary` response, unchanged JSON, a query limit and a clean module.
+- TODO-015 reference uses `hashlib.scrypt` (standard library), no new dependency.
+- New root dependency PyYAML 6.0.5 (MIT) to read tickets; dev dependency types-PyYAML (Apache-2.0) for mypy.
+
+### Lessons / things verified
+- SQLModel's `Field(regex=...)` is accepted but silently **ignored** (the pattern never reaches the schema); found because the TODO-015 reference failed its hidden test. References use Pydantic `field_validator` instead. Agents may hit the same trap.
+- A first version of a TODO-007 hidden test passed on the starting code by accident; found by counting passing hidden tests on the start, then tightened.
+- Reference solutions do not add their own visible tests (except TODO-003, which is about tests). They prove the tickets are solvable; they are not shown to agents.

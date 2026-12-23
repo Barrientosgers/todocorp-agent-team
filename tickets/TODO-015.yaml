@@ -1,0 +1,19 @@
+id: TODO-015
+title: User accounts
+level: 4
+type: feature
+reporter: Product team
+user_story: As a user, I want my own account, so that I can sign in from any device.
+description: |
+  First step towards multi-user TodoCorp: accounts and sign-in. Existing endpoints stay open
+  for now (no login required); that comes in a later ticket.
+  Suggested split: database (users and tokens), API endpoints, validation and password safety.
+acceptance_criteria:
+  - "`POST /users` with `{\"username\", \"password\"}` creates a user and returns 201 with `{\"id\", \"username\"}`. The password is never returned."
+  - Usernames are 3 to 30 characters of letters, digits or underscores; passwords are at least 8 characters. Otherwise 422 with error code `validation_error`.
+  - A username that is already taken returns 409 with error code `conflict`.
+  - "`POST /auth/login` with `{\"username\", \"password\"}` returns 200 with `{\"access_token\": <string>, \"token_type\": \"bearer\"}`."
+  - A wrong username or password returns 401 with error code `unauthorized` and the message `Invalid username or password.` (the same for both cases).
+  - "`GET /users/me` with the header `Authorization: Bearer <token>` returns 200 with `{\"id\", \"username\"}`; a missing or invalid token returns 401 with error code `unauthorized`."
+  - Passwords are stored only as a salted hash, never in plain text. Use the Python standard library (no new dependencies).
+  - Error responses use the usual error shape.

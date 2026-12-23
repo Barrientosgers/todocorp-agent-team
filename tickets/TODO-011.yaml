@@ -1,0 +1,13 @@
+id: TODO-011
+title: "\"I ticked a task by mistake and can't untick it\""
+level: 3
+type: bug
+reporter: Customer support (forwarded user report)
+user_story: |
+  "I marked 'Call the bank' as done by accident. Now there's no way to make it not done again.
+  I tried in the app and it just stays ticked."
+description: |
+  Support could reproduce this with the API. Please investigate and fix.
+acceptance_criteria:
+  - Users can reopen a completed task.
+  - Nothing else about updating tasks changes.

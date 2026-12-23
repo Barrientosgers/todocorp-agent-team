@@ -1,0 +1,13 @@
+id: TODO-013
+title: "\"The lists page gets slow when I have lots of tasks\""
+level: 3
+type: bug
+reporter: Customer support (forwarded user report)
+user_story: |
+  "Since our team moved everything into the app, the page that shows all our lists takes ages
+  to load. It used to be instant."
+description: |
+  The team account has about 50 lists and a few thousand tasks. Please investigate and fix.
+acceptance_criteria:
+  - The lists overview stays fast however many lists and tasks there are.
+  - The task counts it shows stay correct.

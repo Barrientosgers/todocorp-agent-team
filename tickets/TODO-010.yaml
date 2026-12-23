@@ -1,0 +1,12 @@
+id: TODO-010
+title: Mark every task in a list as done
+level: 2
+type: feature
+reporter: Product team
+user_story: As a user, I want to complete a whole list in one click, so that I can wrap up a project quickly.
+description: |
+  Add `POST /lists/{list_id}/complete-all`.
+acceptance_criteria:
+  - "Marks every task in the list as completed and returns 200 with `{\"list_id\": <id>, \"completed\": <n>}`, where n is how many tasks changed from open to completed."
+  - Tasks in other lists are not changed.
+  - Returns 404 with the usual not-found error when the list does not exist.

@@ -1,0 +1,13 @@
+id: TODO-012
+title: "\"Tasks from a deleted list still show up\""
+level: 3
+type: bug
+reporter: Customer support (forwarded user report)
+user_story: |
+  "I deleted my old 'Moving house' list, but all its tasks are still in my all-tasks view,
+  and I can still open them. Where do they even belong now?"
+description: |
+  Please investigate and fix.
+acceptance_criteria:
+  - After a list is deleted, its tasks are gone too.
+  - Other lists and their tasks are not affected.

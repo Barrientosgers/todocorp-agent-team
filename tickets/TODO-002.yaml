@@ -1,0 +1,14 @@
+id: TODO-002
+title: Name the failing field in validation error messages
+level: 1
+type: feature
+reporter: Mobile app team
+user_story: As a client developer, I want validation errors to say which field is wrong, so that I can show the right message to the user.
+description: |
+  Today every validation error has the same message, "The request is not valid.", so the
+  app cannot tell the user what to fix.
+acceptance_criteria:
+  - "The `message` of a `validation_error` names the first failing field and the reason, as `<field>: <reason>`, for example `name: Field required`."
+  - "`<field>` is the field's name without its location prefix (`body`, `query` or `path`). Nested fields are joined with dots."
+  - "`<reason>` is the validation library's own message for that error, unchanged."
+  - The status code (422), the error code and the `details` list stay as they are.

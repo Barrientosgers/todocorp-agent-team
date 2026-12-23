@@ -1,0 +1,14 @@
+id: TODO-008
+title: Paginate the task list
+level: 2
+type: feature
+reporter: Web app team
+user_story: As a client developer, I want to fetch tasks a page at a time, so that big accounts load fast.
+description: |
+  Add pagination to `GET /tasks`. The response body must stay a plain JSON array so existing
+  clients keep working.
+acceptance_criteria:
+  - "`GET /tasks` accepts `limit` (1 to 100, default 50) and `offset` (0 or more, default 0)."
+  - Out-of-range values return 422 with error code `validation_error`.
+  - Pages follow the usual order (by id) and work together with the existing filters.
+  - "The response has an `X-Total-Count` header with the number of matching tasks before paging."

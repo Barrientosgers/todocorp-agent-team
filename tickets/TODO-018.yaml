@@ -1,0 +1,14 @@
+id: TODO-018
+title: Refactor the list summary module
+level: 5
+type: refactor
+reporter: Engineering lead
+user_story: As a maintainer, I want the list summary code to be clean and typed, so that it is easy to change.
+description: |
+  `app/reports.py` grew by copy-paste. Clean it up without changing what the API returns.
+acceptance_criteria:
+  - "`GET /lists/{list_id}/summary` returns exactly the same JSON as before for every case."
+  - "The endpoint declares a typed response model named `ListSummary`, so it shows up in the API docs."
+  - "`app/reports.py` has no copy-pasted loops, no comparisons to True/False and no `noqa` comments."
+  - The endpoint does not make more database queries than it does today.
+  - All checks pass (ruff, mypy, pytest).

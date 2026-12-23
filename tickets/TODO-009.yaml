@@ -1,0 +1,13 @@
+id: TODO-009
+title: Sort tasks by title or creation date
+level: 2
+type: feature
+reporter: Product team
+user_story: As a user, I want to sort my tasks, so that I can scan them the way I like.
+description: |
+  Add a `sort` option to `GET /tasks`.
+acceptance_criteria:
+  - "`sort` accepts `title`, `-title`, `created_at` and `-created_at` (a leading `-` means descending)."
+  - Without `sort`, the order stays by id.
+  - Ties are broken by id, ascending.
+  - Any other value returns 422 with error code `validation_error`.

@@ -4,7 +4,9 @@ version = "0.0.1"
 description = "An AI software team that takes tickets from plan to pull request, and a benchmark that measures it."
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "pyyaml>=6.0.5",
+]
 
 [dependency-groups]
 dev = [
@@ -14,6 +16,7 @@ dev = [
     "pre-commit",
     "pip-licenses",
     "detect-secrets",
+    "types-pyyaml>=6.0.12.20261223",
 ]
 
 [tool.setuptools]
@@ -21,6 +24,9 @@ packages = []
 
 [tool.ruff]
 line-length = 100
+# Respect the excludes even when pre-commit passes file paths directly: reference solutions
+# and hidden tests are TodoCorp code, checked in context by `make references`.
+force-exclude = true
 target-version = "py312"
 extend-exclude = ["benchmark/hidden_tests", "benchmark/reference_solutions", "todocorp"]
 
@@ -30,7 +36,8 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 [tool.mypy]
 python_version = "3.12"
 strict = true
-files = ["agentteam", "tests", "scripts"]
+files = ["agentteam", "benchmark", "tests", "scripts"]
+exclude = ["benchmark/hidden_tests/", "benchmark/reference_solutions/"]
 explicit_package_bases = true
 
 [tool.pytest.ini_options]

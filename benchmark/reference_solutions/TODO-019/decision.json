@@ -1,0 +1,10 @@
+{
+  "action": "ask",
+  "reason": "The ticket gives no concrete behaviour to build or test: 'smarter' could mean many different features.",
+  "questions": [
+    "What should 'smarter' mean for users: reminders, suggested due dates, automatic priorities, recurring tasks or something else?",
+    "Which customer feedback or competitor feature prompted this, and what problem are users trying to solve?",
+    "What is the smallest change that would count as done for the demo, and how will we measure 'people get more done'?"
+  ],
+  "security_flag": false
+}

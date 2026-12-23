@@ -1,0 +1,13 @@
+id: TODO-007
+title: Search tasks by text
+level: 2
+type: feature
+reporter: Product team
+user_story: As a user with many tasks, I want to search them by text, so that I can find one quickly.
+description: |
+  Add a text search to `GET /tasks`.
+acceptance_criteria:
+  - "`GET /tasks?q=<text>` returns tasks whose title or description contains the text, ignoring upper/lower case."
+  - "`q` must be 1 to 100 characters; otherwise 422 with error code `validation_error`."
+  - Search can be combined with the existing filters.
+  - Results keep the usual order (by id).

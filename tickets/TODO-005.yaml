@@ -1,0 +1,13 @@
+id: TODO-005
+title: Record when a task was completed
+level: 1
+type: feature
+reporter: Product team
+user_story: As a user, I want to see when I finished a task, so that I can look back on my progress.
+description: |
+  Add a `completed_at` timestamp to tasks.
+acceptance_criteria:
+  - Every task response includes `completed_at`.
+  - It is `null` for a task that is not completed.
+  - It is set to the current time when a task is created as completed, or updated to completed.
+  - Updating an already completed task with `completed` true again does not change `completed_at`.

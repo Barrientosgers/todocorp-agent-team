@@ -1,0 +1,24 @@
+{
+  "kind": "mutation",
+  "test_targets": ["tests/test_lists.py"],
+  "mutations": [
+    {
+      "name": "rename-is-ignored",
+      "file": "app/routes/lists.py",
+      "old": "        task_list.name = payload.name\n",
+      "new": "        pass\n"
+    },
+    {
+      "name": "rename-of-missing-list-is-not-404",
+      "file": "app/routes/lists.py",
+      "old": "def update_list(list_id: int, payload: TaskListUpdate, session: SessionDep) -> TaskList:\n    task_list = get_list_or_404(session, list_id)\n",
+      "new": "def update_list(list_id: int, payload: TaskListUpdate, session: SessionDep) -> TaskList:\n    task_list = session.get(TaskList, list_id) or TaskList(id=list_id, name=\"Restored\")\n"
+    },
+    {
+      "name": "rename-allows-an-empty-name",
+      "file": "app/models.py",
+      "old": "class TaskListUpdate(SQLModel):\n    name: str | None = Field(default=None, min_length=1, max_length=100)\n",
+      "new": "class TaskListUpdate(SQLModel):\n    name: str | None = Field(default=None, max_length=100)\n"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+id: TODO-014
+title: "\"I ended up with a list that has a blank name\""
+level: 3
+type: bug
+reporter: Customer support (forwarded user report)
+user_story: |
+  "There's a list in my sidebar with no name at all. I think I hit the space bar and pressed
+  save. Now I can't tell which list it is."
+description: |
+  Please investigate and fix.
+acceptance_criteria:
+  - It is no longer possible to create or rename a list to a blank name; the API returns 422 with error code `validation_error`.
+  - Normal list names keep working.
