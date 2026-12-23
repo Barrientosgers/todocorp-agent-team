@@ -15,7 +15,7 @@
 - One root `pyproject.toml` for now; `todocorp/pyproject.toml` is deferred to Phase 1 when the app has its own dependencies.
 - Pre-commit hooks are "local" hooks that run the uv-pinned tools (no downloaded hook repos).
 - LICENSE file **not created yet**: B2 says to ask the owner for the exact name first.
-- GitHub Actions pinned to major versions: actions/checkout v7 (latest v7.0.1), astral-sh/setup-uv v10 (latest v10.4.2), both MIT, checked via the GitHub API on 2026-12-22.
+- GitHub Actions pinned to major versions: actions/checkout v7 (latest v7.0.1), astral-sh/setup-uv pinned to exact v10.4.2 (it publishes no floating major tag; first CI run failed on `@v10`), both MIT, checked via the GitHub API on 2026-12-22.
 
 ### Open questions / flags
 - MPL-2.0 licenses on two transitive dev-only packages (certifi, pathspec): not on the permissive list. Listed as pending exceptions in `scripts/check_licenses.py`.
