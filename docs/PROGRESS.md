@@ -25,3 +25,7 @@
 - Docker daemon must be started before Phase 4.
 - CI has not run yet (nothing pushed).
 - GitHub repo created **private**: https://github.com/Barrientosgers/todocorp-agent-team (remote `origin`). Nothing pushed yet. Git commits use the owner's real email as author; decide before making the repo public whether to switch to the GitHub noreply address.
+
+## 2026-12-23: owner decisions
+- Approved: MPL-2.0 transitive dev deps (certifi, pathspec); use of installed Llama 3.2 models; SQLModel for Phase 1; push to private repo.
+- Still open: exact name for the MIT LICENSE (asked again).

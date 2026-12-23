@@ -16,7 +16,7 @@ ALLOWED = {
     "psf-2.0", "python software foundation license", "python-2.0.1",
 }  # fmt: skip
 
-# Needs the owner's explicit approval (B2 Legal rule 1). Transitive, dev-time only, not shipped.
+# Approved by the owner on 2026-12-23 (B2 Legal rule 1). Transitive, dev-time only, not shipped.
 PENDING_APPROVAL = {
     "certifi": "MPL-2.0 (transitive dependency of detect-secrets via requests)",
     "pathspec": "MPL-2.0 (transitive dependency of mypy)",
@@ -37,7 +37,7 @@ def main() -> int:
     for pkg in json.loads(out):
         name, lic = pkg["Name"], pkg["License"]
         if name.lower() in PENDING_APPROVAL:
-            print(f"NOTE  {name}: {lic} - exception pending owner approval")
+            print(f"NOTE  {name}: {lic} - exception approved by owner 2026-12-23")
         elif not all(part_ok(p) for p in lic.split(";")):
             bad.append(f"{name} {pkg['Version']}: {lic}")
     for line in bad:

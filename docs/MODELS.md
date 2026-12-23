@@ -14,7 +14,7 @@ Rule (B2 Legal 3): every model we use is listed here with its license and a link
 
 | Model | Size | License | Permissive? |
 |---|---|---|---|
-| `llama3.2:3b` | 2.0 GB | Llama 3.2 Community License (custom) | Needs owner approval (B2 Legal 1: custom license) |
-| `llama3.2:1b` | 1.3 GB | Llama 3.2 Community License (custom) | Needs owner approval |
+| `llama3.2:3b` | 2.0 GB | Llama 3.2 Community License (custom) | Approved by owner 2026-12-23 (custom license; terms still to be read and linked before release) |
+| `llama3.2:1b` | 1.3 GB | Llama 3.2 Community License (custom) | Approved by owner 2026-12-23 |
 
 Not yet verified: whether any model is fast and accurate enough to complete tickets on 8 GB. That will be measured in Phase 4, not assumed.
