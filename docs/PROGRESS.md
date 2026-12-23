@@ -68,3 +68,14 @@ fastapi 0.168.4 (MIT), uvicorn 0.58.0 (BSD-3-Clause), sqlmodel 0.0.51 (MIT), htt
 - SQLModel's `Field(regex=...)` is accepted but silently **ignored** (the pattern never reaches the schema); found because the TODO-015 reference failed its hidden test. References use Pydantic `field_validator` instead. Agents may hit the same trap.
 - A first version of a TODO-007 hidden test passed on the starting code by accident; found by counting passing hidden tests on the start, then tightened.
 - Reference solutions do not add their own visible tests (except TODO-003, which is about tests). They prove the tickets are solvable; they are not shown to agents.
+
+## Phase 3: Claude Code subagent trial - in progress (2026-12-23)
+
+### Done so far
+- Read the current docs: https://code.claude.com/docs/en/sub-agents and https://code.claude.com/docs/en/hooks (2026-12-23). Format: Markdown + YAML frontmatter in `.claude/agents/`; `name` and `description` required. Frontmatter cannot restrict paths, so each trial agent carries a `PreToolUse` hook (`.claude/hooks/agent_guard.py`) that blocks file access outside `.agent-workspaces/` and any Bash command except the Docker sandbox checker. Some hook input field names came back only as a docs summary, so the guard fails closed and denies any call it cannot verify. Unit-tested in `tests/test_agent_guard.py`.
+- Four subagents: todocorp-manager, -developer, -tester, -reviewer (`model: inherit`).
+- Sandbox files written, NOT built or run yet: `sandbox/Dockerfile` (python:3.12.16-slim-trixie, pinned deps, non-root), `scripts/sandbox_check.sh` (no network, read-only mount, 1 CPU, 1 GB, no capabilities).
+
+### Facts about outside services (checked 2026-12-23)
+- Docker Desktop license (https://docs.docker.com/subscription/desktop-license/, no date shown on the page): free for "Small businesses (fewer than 250 employees AND less than $10 million in annual revenue)", "Personal use", "Education", "Non-commercial open source projects"; paid for larger organisations, government and commercial use beyond those limits. Whether this project fits is the owner's call (B2: no legal decisions by Claude). Colima is the open-source alternative.
+- Official python image (https://hub.docker.com/_/python): tag `3.12-slim` listed (currently 3.12.16, Debian trixie). The page says the image contains other software under other licenses and that complying with them is the image user's responsibility. We do not distribute the image; users build it locally from `sandbox/Dockerfile`.

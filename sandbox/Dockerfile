@@ -1,7 +1,7 @@
 # Sandbox for checking agent-written TodoCorp code (B2 Legal 9).
 # Built once with network access to install pinned dependencies; containers then run with
 # --network none, a read-only copy of the workspace, no capabilities and a non-root user.
-FROM python:3.12-slim
+FROM python:3.12.16-slim-trixie
 
 COPY requirements.txt /tmp/requirements.txt
 RUN pip install --no-cache-dir -r /tmp/requirements.txt && rm /tmp/requirements.txt \
