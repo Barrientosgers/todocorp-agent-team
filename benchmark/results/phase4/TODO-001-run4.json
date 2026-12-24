@@ -1,0 +1,6 @@
+{
+  "ticket": "TODO-001",
+  "model": "qwen2.5-coder:7b",
+  "status": "running",
+  "steps": []
+}

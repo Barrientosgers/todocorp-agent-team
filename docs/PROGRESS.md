@@ -122,3 +122,13 @@ fastapi 0.168.4 (MIT), uvicorn 0.58.0 (BSD-3-Clause), sqlmodel 0.0.51 (MIT), htt
 - TODO-001 on `llama3.2:3b` escalated after 3 rounds; Docker stayed healthy. Log in
   `benchmark/results/phase4/TODO-001-run3.json`. Nothing was approved.
 - Open question for the owner: download `qwen2.5-coder:7b` (Apache-2.0) and try it.
+
+## 2026-12-23: Phase 4 run 4 stopped; where to resume
+- TODO-001 on `qwen2.5-coder:7b` (downloaded with owner approval) recorded no model reply. The Mac
+  slowed badly and restarted; the cause was not confirmed, memory pressure is the likely one. The
+  owner asked to stop. This answers the open question above: do not run this model on the 8 GB Mac.
+- Owner is concerned about the Mac's capacity: do not start Ollama models or Docker there without
+  telling them first. They may continue on another computer.
+- Phase 4 exit criterion still NOT met.
+- Next options: improve the harness so a bad edit cannot leave a file broken (testable with the
+  fake provider, no model needed); run on a machine with more memory.
