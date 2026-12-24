@@ -108,3 +108,12 @@ fastapi 0.168.4 (MIT), uvicorn 0.58.0 (BSD-3-Clause), sqlmodel 0.0.51 (MIT), htt
 - Blocked: Docker Desktop stopped working during run 2 ("unable to start"), with about 7.9 GB of swap in use. Memory pressure from model plus Docker is the suspected cause, not proven. The provider now unloads the model after each reply; not yet tried with Docker.
 - `llama3.2:3b` wrote unusable edits in run 1. A larger permissive model (`qwen2.5-coder:7b`, Apache-2.0, 4.7 GB) is an option but is untested and tight on 8 GB.
 
+
+## 2026-12-23: repository made public (owner request)
+- Commit emails were rewritten to the GitHub no-reply address before publishing. Commit hashes
+  changed. A bundle of the old history is in `.agent-workspaces/backup/` (git-ignored).
+- The earlier repo was renamed to `todocorp-agent-team-old-private` and stays private, so the old
+  commits are not reachable from the public one. Nothing was deleted.
+- Open before a release: search the official USPTO database for "TodoCorp" (a web search on
+  2026-12-23 found no company with that name; the database itself was not searched), and read and
+  link the Llama license terms (`docs/MODELS.md`).
