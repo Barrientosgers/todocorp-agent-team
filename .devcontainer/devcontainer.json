@@ -1,0 +1,12 @@
+{
+  "name": "todocorp-agent-team",
+  "image": "mcr.microsoft.com/devcontainers/python:3.3.4-3.12-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/docker-in-docker:4": {}
+  },
+  "hostRequirements": { "cpus": 4, "memory": "16gb" },
+  "postCreateCommand": "sh .devcontainer/setup.sh",
+  "customizations": {
+    "vscode": { "extensions": ["anthropic.claude-code"] }
+  }
+}
