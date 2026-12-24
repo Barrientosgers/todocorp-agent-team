@@ -117,3 +117,8 @@ fastapi 0.168.4 (MIT), uvicorn 0.58.0 (BSD-3-Clause), sqlmodel 0.0.51 (MIT), htt
 - Open before a release: search the official USPTO database for "TodoCorp" (a web search on
   2026-12-23 found no company with that name; the database itself was not searched), and read and
   link the Llama license terms (`docs/MODELS.md`).
+
+## 2026-12-23: Phase 4 run 3 (exit criterion still not met)
+- TODO-001 on `llama3.2:3b` escalated after 3 rounds; Docker stayed healthy. Log in
+  `benchmark/results/phase4/TODO-001-run3.json`. Nothing was approved.
+- Open question for the owner: download `qwen2.5-coder:7b` (Apache-2.0) and try it.
