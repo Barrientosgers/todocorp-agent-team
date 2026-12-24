@@ -7,7 +7,19 @@ PROJECT = Path(__file__).resolve().parents[2]
 SANDBOX_SCRIPT = str(PROJECT / "scripts" / "sandbox_check.sh")
 GIT_SUBCOMMANDS = {"init", "add", "commit", "diff", "worktree", "merge", "status", "log"}
 # Never run hooks: nothing inside a run's repository may execute on the host.
-GIT = ["git", "-c", "core.hooksPath=/dev/null", "-c", "commit.gpgsign=false"]
+# Run repositories are throwaway, so commits in them use a fixed agent identity. This also works
+# on machines with no git identity set up, such as CI.
+GIT = [
+    "git",
+    "-c",
+    "core.hooksPath=/dev/null",
+    "-c",
+    "commit.gpgsign=false",
+    "-c",
+    "user.name=TodoCorp Agent",
+    "-c",
+    "user.email=agent@todocorp.invalid",
+]
 
 
 class DisallowedCommand(Exception):
